@@ -14,10 +14,11 @@ public:
 
     bool folded = false;
     bool allIn = false;
+    bool hidden = true;
 
     int currentBet = 0;
     int totalContribution = 0;
-    int bet(int min);
+    int bet(int minBet);
 };
 
 #endif

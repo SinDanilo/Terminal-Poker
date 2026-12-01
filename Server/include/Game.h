@@ -22,7 +22,8 @@ private:
     Deck deck;
     int bigBlind = 10;
     int smallBlind = 5;
-    int dealerPos;
+    int pot;
+    int smallBlindPos;
     std::vector<Player> players;
     std::vector<Card> table;
     GameState gameState;
@@ -36,7 +37,7 @@ public:
 
     void evaluateWinner();
 
-    void Draw(std::vector<Player>& players, std::vector<Card>& table, int currPlayer, int turn);
+    void refreshStateForPlayers(int activePlayer);
 };
 
 #endif

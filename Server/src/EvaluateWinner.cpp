@@ -359,6 +359,22 @@ void HandEvaluator::splitPot(std::vector<Player>& players, int playerPos, int po
     }
     // za DRAWS BOG MI POMOGAO
     // SHIT Zamjena za pravilan kod
+    if(winners.size() == 2){
+        Player& p1 = players[winners[0]];
+        Player& p2 = players[winners[1]];
+        if(p1.totalContribution > p2.totalContribution){
+            int pom = (p1.totalContribution*players.size())/2;
+            p1.chips += pom;
+            p2.chips += pot - pom;
+            return;
+        }else if(p1.totalContribution < p2.totalContribution){
+            int pom = (p2.totalContribution*players.size())/2;
+            p2.chips += pom;
+            p1.chips += pot - pom;
+            return;
+        }
+    }
+
     for(int i = 0; i < winners.size(); i++){
         players[winners[i]].chips += pot/winners.size();
     }

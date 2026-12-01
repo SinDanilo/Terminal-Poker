@@ -1,9 +1,12 @@
 #include "Server/include/Game.h"
+#include "Server/include/EvaluateWinner.h"
 
 Game::Game(int playerCount){
     this->playerCount = playerCount;
     this->activePlayers = playerCount;
-    this->dealerPos = -1;
+    this->smallBlind = -1;
+    this->smallBlind = 50;
+    this->bigBlind = 100;
     this->deck = Deck();
     for(int i = 0; i < playerCount; i++){
         this->players.emplace_back();
@@ -15,16 +18,18 @@ Game::Game(int playerCount){
 void Game::startHand(){
     this->gameState = GameState::Preflop;
     this->activePlayers = this->playerCount;
-    this->dealerPos = (this->dealerPos + 1) % (this->playerCount);
+    this->smallBlindPos = (this->smallBlindPos + 1) % (this->playerCount);
     this->deck.shuffle();
     //brise pa deluje sve ruke
     this->table.clear();
-    for(Player p : players){
+    this->pot = 0;
+    for(Player& p : players){
         p.hand.clear();
         deck.dealCards(2, p.hand);
         p.currentBet = 0;
         p.folded = false;
         p.allIn = false;
+        p.hidden = true;
         p.totalContribution = 0;
     }
 
@@ -32,40 +37,27 @@ void Game::startHand(){
 }
 
 void Game::startBetting(){
-    int curr_bet = (gameState == GameState::Preflop) ? this->bigBlind : 0;
+    int curr_bet = 0;
+    if(this->gameState == GameState::Preflop){
+        curr_bet = this->bigBlind;
+        int pos = (this->smallBlindPos);
+        this->players[pos].currentBet = this->smallBlind;
+        this->players[pos].chips -= smallBlind;
+
+        pos = (pos+1)%this->playerCount;
+        this->players[pos].currentBet = this->bigBlind;
+        this->players[pos].chips -= bigBlind;
+    }
     bool raised = true;
     bool firstRound = true;
-    /*
-    for(Player& p: players){
-        if(p.folded || p.allIn)continue;
-
-
-        if(this->activePlayers == 1){
-            if(p.currentBet != curr_bet){
-                int bet = p.bet(curr_bet - p.currentBet);
-            }
-            evaluateWinner();
-            return;
-        }
-        int bet = p.bet(curr_bet - p.currentBet);
-        if(p.folded || p.allIn){
-            this->activePlayers--;
-            continue; //foldovao je player
-        } 
-        p.currentBet += bet;
-        if(p.currentBet > curr_bet){
-            curr_bet = p.currentBet;
-            raised = true;
-        }
-    }
-*/
+    
     while(raised){
         raised = false;
 
-        //for(int i = (this->dealerPos + 2)%(this->playerCount); i !=)
-
-
-        for(Player& p: players){
+        for(int i = 0; i < players.size(); i++){
+            int pos = (this->smallBlindPos+2+i)%(this->playerCount);
+            Player& p = players[pos];
+            if(p.chips < 0) p.folded = true;
             if(p.folded || p.allIn)continue;
 
             if((p.currentBet == curr_bet) && !firstRound){
@@ -73,13 +65,20 @@ void Game::startBetting(){
             }
             if(this->activePlayers == 1){
                 if(p.currentBet != curr_bet){
+                    int pom = curr_bet;
                     int bet = p.bet(curr_bet - p.currentBet);
+                    while(bet != -1) bet = p.bet(curr_bet - p.currentBet);
+                    this->pot += bet - pom;
                 }
+                refreshStateForPlayers(-1);
                 evaluateWinner();
                 return;
             }
+            int pom = curr_bet;
             int bet = p.bet(curr_bet - p.currentBet);
-            
+            while(bet != -1) bet = p.bet(curr_bet - p.currentBet);
+            this->pot += bet - pom;
+            refreshStateForPlayers(pos);
             if(p.folded || p.allIn){
                 this->activePlayers--;
                 continue; //foldovao je player
@@ -109,4 +108,73 @@ void Game::startBetting(){
         evaluateWinner();
     }
     startBetting();
+}
+
+
+void Game::evaluateWinner(){
+    for(Player& p : this->players){
+        if(!p.folded) p.hidden = false;
+    }
+
+    HandEvaluator::evaluateWinner(this->players, this->table, this->pot);
+    refreshStateForPlayers(-1);
+}
+
+// player count -- activePlayer -- pot -- table -- p.name - p.chips - p.bet - p.hand - p.folded il allin 
+void Game::refreshStateForPlayers(int activePlayer){
+
+    for(Player& p : this->players){
+        std::string s = "";
+        s += std::to_string(this->playerCount);
+        s += std::to_string(activePlayer);
+
+        //pot
+        std::string pom = std::to_string(this->pot);
+        s += pom;
+        for(int i = 0; i < 10 - pom.size(); i++) s += "`";
+
+
+        //table
+        for(int i = 0; i < 5; i++){
+            if(i < this->table.size()){
+                s += table[i].rank;
+                s += table[i].suit;
+            }else{
+                s += "??";
+            }
+        }
+        
+        //players
+        for(Player& p : this->players){
+            s += p.name;
+            for(int i = 0; i < 32 - p.name.size(); i++) s += "`";
+
+            std::string pom = std::to_string(p.chips);
+            s += pom;
+            for(int i = 0; i < 10 - pom.size(); i++) s += "`";
+
+            pom = std::to_string(p.currentBet);
+            s += pom;
+            for(int i = 0; i < 10 - pom.size(); i++) s += "`";
+
+            if((activePlayer != -1) && (&p == &(this->players[activePlayer]) || !p.hidden)){
+                s += p.hand[0].rank;
+                s += p.hand[0].suit;
+                s += p.hand[1].rank;
+                s += p.hand[1].suit;
+            }else{
+                s += "????";
+            }
+
+            if(p.folded){
+                s += "F";
+            }else if(p.allIn){
+                s += "A";
+            }else{
+                s += ".";
+            }
+            std::cout << s << std::endl;
+        }
+    }
+    
 }

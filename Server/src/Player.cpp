@@ -1,0 +1,82 @@
+#include "Server/include/Player.h"
+
+int Player::bet(int minBet) {
+    std::string s;
+
+    std::cout << "\n  YOUR TURN: ";
+    if (minBet == 0)
+        std::cout << "CHECK";
+    else
+        std::cout << "CALL $" << minBet;
+
+    std::cout << R"(
+
+  [F] FOLD    [C] CALL    [R] RAISE    [A] ALL-IN
+
+  > )";
+
+    std::cin >> s;
+
+    // FOLD
+    if (s == "f" || s == "F") {
+        folded = true;
+        currentBet = 0;
+        return 0;
+    }
+
+    // CALL
+    else if (s == "c" || s == "C") {
+        int a = chips;
+
+        currentBet += minBet;
+
+        if (a < minBet) {
+            allIn = true;
+            currentBet -= minBet;
+            currentBet += a;
+            chips = 0;
+            return a;
+        }
+
+        chips -= minBet;
+        return minBet;
+    }
+
+    // RAISE
+    else if (s == "r" || s == "R") {
+        std::cout << "  Raise to: $";
+
+        int a;
+        std::cin >> a;
+
+        if (a <= minBet) {
+            std::cout << "Incorrect input\n";
+            return -1;
+        }
+
+        currentBet += a;
+
+        if (a > chips) {
+            a = chips;
+            chips = 0;
+            currentBet -= (currentBet - a); // replaced below
+            allIn = true;
+            return a;
+        }
+
+        chips -= a;
+        return a;
+    }
+
+    // ALL-IN
+    else if (s == "a" || s == "A") {
+        int a = chips;
+        currentBet += a;
+        chips = 0;
+        allIn = true;
+        return a;
+    }
+
+    std::cout << "Incorrect input\n";
+    return -1;
+}
