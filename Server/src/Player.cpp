@@ -40,10 +40,12 @@ int Player::bet(int minBet) {
             currentBet -= minBet;
             currentBet += a;
             chips = 0;
+            totalContribution += a;
             return a;
         }
 
         chips -= minBet;
+        totalContribution += minBet;
         return minBet;
     }
 
@@ -66,9 +68,10 @@ int Player::bet(int minBet) {
             chips = 0;
             currentBet -= (currentBet - a); // replaced below
             allIn = true;
+            totalContribution += a;
             return a;
         }
-
+        totalContribution += a;
         chips -= a;
         return a;
     }
@@ -77,6 +80,7 @@ int Player::bet(int minBet) {
     else if (s == "a" || s == "A") {
         int a = chips;
         currentBet += a;
+        totalContribution += a;
         chips = 0;
         allIn = true;
         return a;

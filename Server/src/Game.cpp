@@ -26,7 +26,7 @@ void Game::startHand(){
     this->pot = 0;
     for(Player& p : players){
         p.hand.clear();
-        //deck.dealCards(2, p.hand);
+        deck.dealCards(2, p.hand);
         p.currentBet = 0;
         p.folded = false;
         p.allIn = false;
@@ -37,18 +37,21 @@ void Game::startHand(){
     //startBetting();
 }
 
-void Game::startBetting(){
+void Game::startBetting(){ 
     int curr_bet = 0;
     if(this->gameState == GameState::Preflop){
         curr_bet = this->bigBlind;
         int pos = (this->smallBlindPos);
         this->players[pos].currentBet = this->smallBlind;
+        this->players[pos].totalContribution = this->smallBlind;
         this->players[pos].chips -= smallBlind;
 
         pos = (pos+1)%this->playerCount;
         this->players[pos].currentBet = this->bigBlind;
+        this->players[pos].totalContribution = this->bigBlind;
         this->players[pos].chips -= bigBlind;
     }
+    refreshStateForPlayers(-1);
     bool raised = true;
     bool firstRound = true;
     
@@ -56,19 +59,25 @@ void Game::startBetting(){
         raised = false;
 
         for(int i = 0; i < players.size(); i++){
+
             int pos = (this->smallBlindPos+2+i)%(this->playerCount);
+
             Player& p = players[pos];
             if(p.chips < 0) p.folded = true;
-            if(p.folded || p.allIn)continue;
-
+            if(p.folded || p.allIn){
+                std::cout << " Curr pos" << pos + 1<< " Skipped" << std::endl;
+                continue;
+            }
             if((p.currentBet == curr_bet) && !firstRound){
+                raised = false;
                 break;
             }
             if(this->activePlayers == 1){
                 if(p.currentBet != curr_bet){
                     int pom = curr_bet;
+                    std::cout << " Player" << pos + 1<< " Turn" << std::endl;
                     int bet = p.bet(curr_bet - p.currentBet);
-                    while(bet != -1) bet = p.bet(curr_bet - p.currentBet);
+                    while(bet == -1) bet = p.bet(curr_bet - p.currentBet);
                     this->pot += bet - pom;
                 }
                 refreshStateForPlayers(-1);
@@ -76,44 +85,48 @@ void Game::startBetting(){
                 return;
             }
             int pom = curr_bet;
+            std::cout << " Player" << pos + 1<< " Turn" << std::endl;
             int bet = p.bet(curr_bet - p.currentBet);
-            while(bet != -1) bet = p.bet(curr_bet - p.currentBet);
-            this->pot += bet - pom;
+            while(bet == -1) bet = p.bet(curr_bet - p.currentBet);
+            //this->pot += bet - pom;
             refreshStateForPlayers(pos);
             if(p.folded || p.allIn){
                 this->activePlayers--;
-                continue; //foldovao je player
+                //continue; //foldovao je player
             }
             
             if(p.currentBet > curr_bet){
                 curr_bet = p.currentBet;
                 raised = true;
             }
-
+            //std::cout << "curr_bet " << curr_bet << " Active pl " << activePlayers << std::endl; 
         }
         firstRound = false;
     }
 
     for(Player& p : players) p.currentBet = 0;
-
     if(this->gameState == GameState::Preflop){
-        //this->deck.dealCards(3, table);
+        this->deck.dealCards(3, table);
         this->gameState = GameState::Flop;
     }else if(gameState == GameState::Flop){
-        //this->deck.dealCards(1, table);
+        this->deck.dealCards(1, table);
         this->gameState = GameState::Turn;
     }else if(gameState == GameState::Turn){
-        //this->deck.dealCards(1, table);
+        this->deck.dealCards(1, table);
         this->gameState = GameState::River;
     }else if(gameState == GameState::River){
         evaluateWinner();
+        return;
     }
     startBetting();
 }
 
 
 void Game::evaluateWinner(){
+    std::cout << "KRAJ" << std::endl;
+    this->pot = 0;
     for(Player& p : this->players){
+        this->pot += p.totalContribution;
         if(!p.folded) p.hidden = false;
     }
 
@@ -131,7 +144,9 @@ std::vector<Card>& Game::getTable(){
 
 // player count -- activePlayer -- pot -- table -- p.name - p.chips - p.bet - p.hand - p.folded il allin 
 void Game::refreshStateForPlayers(int activePlayer){
-    //std::cout << " Crtaj" <<  " " << this->table.size() << std::endl;
+    std::cout << std::endl;
+    std::cout << std::endl;
+    //std::cout << " Player" << activePlayer << " Turn" << std::endl;
     //temp draw fja
     for(Card& c : this->table){
         std::cout << c.rank << " " << c.suit << " ";
@@ -141,7 +156,9 @@ void Game::refreshStateForPlayers(int activePlayer){
     for(Player& p : this->players){
         //std::cout << p.hand.size();
         std::cout << p.name << " " << p.hand[0].rank <<  p.hand[0].suit << " " << p.hand[1].rank << p.hand[1].suit << std::endl;
-        std::cout << p.chips << " " << p.currentBet << std::endl;
+        std::cout << p.chips << " " << p.currentBet;
+        if(p.folded) std::cout << "Folded";
+        if(p.allIn) std::cout << "All In";
         std::cout << std::endl;
     }
 

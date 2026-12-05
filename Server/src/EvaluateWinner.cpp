@@ -88,7 +88,7 @@ Hand isStraight(Hand cards) {
     if (highestStraight == -1)
         return ans;
 
-    for (int i = highestStraight - 4; i <= highestStraight; i++)
+    for (int i = highestStraight; i >= highestStraight - 4; i--)
         ans.push_back(i);
 
     return ans;
@@ -115,7 +115,7 @@ Hand isTrips(const SameRank& sameRank, const Hand& highCard) {
     if (ans.size() != 5)
         return {};
 
-    std::sort(ans.begin() + 3, ans.end());
+    std::sort(ans.begin() + 3, ans.end(), std::greater<int>());
 
     ans.push_back(4);
     return ans;
@@ -169,7 +169,7 @@ Hand isPair(const SameRank& sameRank, const Hand& highCard) {
     if (ans.size() != 5)
         return {};
 
-    std::sort(ans.begin() + 2, ans.end());
+    std::sort(ans.begin() + 2, ans.end(), std::greater<int>());
 
     ans.push_back(2);
     return ans;
@@ -186,14 +186,12 @@ Hand isHighCard(const Hand& highCard) {
             ans.push_back(highCard[i]);
     }
 
-    std::sort(ans.begin(), ans.end());
+    std::sort(ans.begin(), ans.end(), std::greater<int>());
     ans.push_back(1);
 
     return ans;
 }
-
 }
-
 
 //vraca najbolju ruku 
 Hand HandEvaluator::evaluateHand(const std::vector<Card>& cards) {
@@ -251,9 +249,9 @@ Hand HandEvaluator::evaluateHand(const std::vector<Card>& cards) {
 
         flush = true;
 
-        std::sort(suitedCards.begin(), suitedCards.end());
+        std::sort(suitedCards.begin(), suitedCards.end(), std::greater<int>());
 
-        flushAns.assign(suitedCards.end() - 5, suitedCards.end());
+        flushAns.assign(suitedCards.begin(), suitedCards.begin() + 5);
         flushAns.push_back(6);
     }
 
@@ -333,12 +331,14 @@ int HandEvaluator::isWinner(std::vector<Hand>& playerHands, Hand& hand, int exce
             winners.push_back(i);
         }
     }
+    
     if(!winners.empty()){
         for(int i = 0; i < winners.size(); i++){
             playerHands[winners[i]][5] = -1;
         }
         return 0;
     }
+    
     playerHands[except][5] = -1;
     return 1;
 }
@@ -353,7 +353,7 @@ void HandEvaluator::splitPot(std::vector<Player>& players, int playerPos, int po
             winnings += loses;
             players[i].totalContribution -= loses;
         }
-
+        std::cout << "Igrac " << playerPos << " dobija " << winnings << std::endl;
         players[playerPos].chips += winnings;
         return;
     }
@@ -374,7 +374,7 @@ void HandEvaluator::splitPot(std::vector<Player>& players, int playerPos, int po
             return;
         }
     }
-
+    std::cout << pot << " pot " << winners.size() << std::endl;
     for(int i = 0; i < winners.size(); i++){
         players[winners[i]].chips += pot/winners.size();
     }
@@ -384,6 +384,7 @@ void HandEvaluator::splitPot(std::vector<Player>& players, int playerPos, int po
 
 
 void HandEvaluator::evaluateWinner(std::vector<Player>& players, std::vector<Card>& table, int pot){
+    std::cout << "Pokusajmo naci winnera" << std::endl;
 //extendaj table na 5 karata
 //napravi unos za evaaluateHand tj  table + p.hand
 //imamo vektor najboljih ruka svih igraca
@@ -399,9 +400,19 @@ void HandEvaluator::evaluateWinner(std::vector<Player>& players, std::vector<Car
         playerHands.push_back(hand);
     }
 
+    for(int i = 0; i < players.size(); i++){
+        std::cout << "Player " << i+1 << " "; 
+        for(int j = 0; j < playerHands[i].size(); j++){
+            std::cout << playerHands[i][j] << " ";
+        }
+        std::cout << std::endl;
+    }
+
     for(int i = 0; i < playerHands.size(); i++){
+        if(playerHands[i][5] == -1) continue;
         int k = isWinner(playerHands, playerHands[i], i, winners);
         if(k != -1){
+            
             splitPot(players, i, pot, k, winners);
             winners.clear();
         }
