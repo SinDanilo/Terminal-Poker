@@ -1,15 +1,16 @@
-#include "Server/include/Game.h"
-#include "Server/include/EvaluateWinner.h"
+#include "../include/Game.h"
+#include "../include/EvaluateWinner.h"
 
 Game::Game(int playerCount){
     this->playerCount = playerCount;
     this->activePlayers = playerCount;
-    this->smallBlind = -1;
+    this->smallBlindPos = -1;
     this->smallBlind = 50;
     this->bigBlind = 100;
     this->deck = Deck();
     for(int i = 0; i < playerCount; i++){
-        this->players.emplace_back();
+        std::string s = "Player" + std::to_string(i+1);
+        this->players.emplace_back(s, 5000);
     }
 }
 
@@ -25,7 +26,7 @@ void Game::startHand(){
     this->pot = 0;
     for(Player& p : players){
         p.hand.clear();
-        deck.dealCards(2, p.hand);
+        //deck.dealCards(2, p.hand);
         p.currentBet = 0;
         p.folded = false;
         p.allIn = false;
@@ -33,7 +34,7 @@ void Game::startHand(){
         p.totalContribution = 0;
     }
 
-    startBetting();
+    //startBetting();
 }
 
 void Game::startBetting(){
@@ -96,13 +97,13 @@ void Game::startBetting(){
     for(Player& p : players) p.currentBet = 0;
 
     if(this->gameState == GameState::Preflop){
-        this->deck.dealCards(3, table);
+        //this->deck.dealCards(3, table);
         this->gameState = GameState::Flop;
     }else if(gameState == GameState::Flop){
-        this->deck.dealCards(1, table);
+        //this->deck.dealCards(1, table);
         this->gameState = GameState::Turn;
     }else if(gameState == GameState::Turn){
-        this->deck.dealCards(1, table);
+        //this->deck.dealCards(1, table);
         this->gameState = GameState::River;
     }else if(gameState == GameState::River){
         evaluateWinner();
@@ -120,8 +121,28 @@ void Game::evaluateWinner(){
     refreshStateForPlayers(-1);
 }
 
+std::vector<Player>& Game::getPlayers(){
+    return this->players;
+}
+
+std::vector<Card>& Game::getTable(){
+    return this->table;
+}
+
 // player count -- activePlayer -- pot -- table -- p.name - p.chips - p.bet - p.hand - p.folded il allin 
 void Game::refreshStateForPlayers(int activePlayer){
+
+    //temp draw fja
+    for(Card& c : this->table){
+        std::cout << c.dRank << " " << c.dSuit << " ";
+    }
+    std::cout << std::endl;
+
+    for(Player& p : this->players){
+       std::cout << p.name << " " << p.hand[0].dRank << " " <<  p.hand[0].dSuit << " " << p.hand[1].dRank << " " <<  p.hand[1].dSuit << std::endl;
+       std::cout << p.chips << " " << p.currentBet << std::endl;
+       std::cout << std::endl;
+    }
 
     for(Player& p : this->players){
         std::string s = "";

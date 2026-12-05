@@ -1,4 +1,4 @@
-#include "include/Card.h"
+#include "../include/Card.h"
 
 Card::Card(std::string rank, std::string suit){
     this->rank = rank;

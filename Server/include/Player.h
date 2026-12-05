@@ -11,6 +11,7 @@ public:
     int chips = 1000;
 
     std::vector<Card> hand;
+    Player(std::string name, int chips);
 
     bool folded = false;
     bool allIn = false;

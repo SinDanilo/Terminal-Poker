@@ -1,4 +1,9 @@
-#include "Server/include/Player.h"
+#include "../include/Player.h"
+
+Player::Player(std::string name, int chips){
+    this->name = name;
+    this->chips = chips;
+}
 
 int Player::bet(int minBet) {
     std::string s;

@@ -1,8 +1,8 @@
 #ifndef GAME_H
 #define GAME_H
 
-#include "include/Deck.h"
-#include "include/Player.h"
+#include "../include/Deck.h"
+#include "../include/Player.h"
 
 #include <vector>
 
@@ -38,6 +38,9 @@ public:
     void evaluateWinner();
 
     void refreshStateForPlayers(int activePlayer);
+
+    std::vector<Player>& getPlayers();
+    std::vector<Card>& getTable();
 };
 
 #endif

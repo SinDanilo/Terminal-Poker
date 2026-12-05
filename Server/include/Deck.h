@@ -1,7 +1,7 @@
 #ifndef DECK_H
 #define DECK_H
 
-#include "Card.h"
+#include "../include/Card.h"
 #include <algorithm>
 #include <random>
 
@@ -14,7 +14,7 @@ public:
     Deck();
 
     void shuffle();
-    void dealCards(int n = 1, std::vector<Card>& v);
+    void dealCards(int n, std::vector<Card>& v);
 };
 
 #endif
