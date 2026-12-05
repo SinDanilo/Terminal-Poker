@@ -131,17 +131,18 @@ std::vector<Card>& Game::getTable(){
 
 // player count -- activePlayer -- pot -- table -- p.name - p.chips - p.bet - p.hand - p.folded il allin 
 void Game::refreshStateForPlayers(int activePlayer){
-
+    //std::cout << " Crtaj" <<  " " << this->table.size() << std::endl;
     //temp draw fja
     for(Card& c : this->table){
-        std::cout << c.dRank << " " << c.dSuit << " ";
+        std::cout << c.rank << " " << c.suit << " ";
     }
     std::cout << std::endl;
 
     for(Player& p : this->players){
-       std::cout << p.name << " " << p.hand[0].dRank << " " <<  p.hand[0].dSuit << " " << p.hand[1].dRank << " " <<  p.hand[1].dSuit << std::endl;
-       std::cout << p.chips << " " << p.currentBet << std::endl;
-       std::cout << std::endl;
+        //std::cout << p.hand.size();
+        std::cout << p.name << " " << p.hand[0].rank <<  p.hand[0].suit << " " << p.hand[1].rank << p.hand[1].suit << std::endl;
+        std::cout << p.chips << " " << p.currentBet << std::endl;
+        std::cout << std::endl;
     }
 
     for(Player& p : this->players){
@@ -194,7 +195,7 @@ void Game::refreshStateForPlayers(int activePlayer){
             }else{
                 s += ".";
             }
-            std::cout << s << std::endl;
+            //std::cout << s << std::endl;
         }
     }
     

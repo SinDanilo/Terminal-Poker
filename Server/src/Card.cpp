@@ -15,12 +15,13 @@ int Card::decode(std::string c){
     else if (c == "K") decoded = 13;
     else if (c == "Q") decoded = 12;
     else if (c == "J") decoded = 11;
-    else decoded = std::stoi(c);
-
-    if (c == "♠") decoded = 0;
+    else if (c == "♠") decoded = 0;
     else if (c == "♥") decoded = 1;
     else if (c == "♦") decoded = 2;
     else if (c == "♣") decoded= 3;
+    else decoded = std::stoi(c);
+
+   
 
     return decoded;
 }
