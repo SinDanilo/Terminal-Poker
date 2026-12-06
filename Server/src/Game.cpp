@@ -157,8 +157,8 @@ void Game::refreshStateForPlayers(int activePlayer){
         //std::cout << p.hand.size();
         std::cout << p.name << " " << p.hand[0].rank <<  p.hand[0].suit << " " << p.hand[1].rank << p.hand[1].suit << std::endl;
         std::cout << p.chips << " " << p.currentBet;
-        if(p.folded) std::cout << "Folded";
-        if(p.allIn) std::cout << "All In";
+        if(p.folded) std::cout << " Folded";
+        if(p.allIn) std::cout << " All In";
         std::cout << std::endl;
     }
 

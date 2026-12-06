@@ -7,8 +7,8 @@ int main(){
 //        "8", "9", "10", "J", "Q", "K", "A"
 // "♠", "♥", "♦", "♣"
     Game g(4);
-    std::vector<Player>& p = g.getPlayers();
-    std::vector<Card>& t = g.getTable();
+    //std::vector<Player>& p = g.getPlayers();
+    //std::vector<Card>& t = g.getTable();
     g.startHand();
 
     g.startBetting();
