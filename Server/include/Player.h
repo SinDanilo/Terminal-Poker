@@ -3,7 +3,7 @@
 
 #include <vector>
 #include <string>
-#include "Card.h"
+#include "card.h"
 
 class Player {
 public:

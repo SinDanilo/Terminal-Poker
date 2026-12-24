@@ -1,8 +1,8 @@
 #ifndef GAME_H
 #define GAME_H
 
-#include "../include/Deck.h"
-#include "../include/Player.h"
+#include "deck.h"
+#include "player.h"
 
 #include <vector>
 

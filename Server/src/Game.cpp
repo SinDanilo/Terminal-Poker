@@ -1,5 +1,5 @@
-#include "../include/Game.h"
-#include "../include/EvaluateWinner.h"
+#include "game.h"
+#include "evaluate_winner.h"
 
 Game::Game(int playerCount){
     this->playerCount = playerCount;

@@ -1,4 +1,4 @@
-#include "../include/Player.h"
+#include "player.h"
 
 Player::Player(std::string name, int chips){
     this->name = name;

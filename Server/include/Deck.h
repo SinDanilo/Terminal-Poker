@@ -1,7 +1,7 @@
 #ifndef DECK_H
 #define DECK_H
 
-#include "../include/Card.h"
+#include "card.h"
 #include <algorithm>
 #include <random>
 

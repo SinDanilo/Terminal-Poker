@@ -1,4 +1,4 @@
-#include "../include/EvaluateWinner.h"
+#include "evaluate_winner.h"
 
 #include <algorithm>
 #include <array>

@@ -1,8 +1,8 @@
 #include <iostream>
-#include "../include/Game.h"
-#include "../include/Card.h"
+#include "game.h"
+#include "card.h"
 
-int main(){
+int main(int argc, char *argv[]){
 //        "2", "3", "4", "5", "6", "7",
 //        "8", "9", "10", "J", "Q", "K", "A"
 // "♠", "♥", "♦", "♣"

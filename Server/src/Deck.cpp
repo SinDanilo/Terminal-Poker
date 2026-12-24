@@ -1,4 +1,4 @@
-#include "../include/Deck.h"
+#include "deck.h"
 
 
 Deck::Deck() : counter(0) {
