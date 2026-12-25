@@ -7,7 +7,7 @@ Player::Player(std::string name, int chips){
 
 int Player::bet(int minBet) {
     std::string s;
-
+/*
     std::cout << "\n  YOUR TURN: ";
     if (minBet == 0)
         std::cout << "CHECK";
@@ -21,7 +21,7 @@ int Player::bet(int minBet) {
   > )";
 
     std::cin >> s;
-
+*/
     // FOLD
     if (s == "f" || s == "F") {
         folded = true;
@@ -51,13 +51,13 @@ int Player::bet(int minBet) {
 
     // RAISE
     else if (s == "r" || s == "R") {
-        std::cout << "  Raise to: $";
+        //std::cout << "  Raise to: $";
 
         int a;
-        std::cin >> a;
+        //std::cin >> a;
 
         if (a <= minBet) {
-            std::cout << "Incorrect input\n";
+            //std::cout << "Incorrect input\n";
             return -1;
         }
 
@@ -86,6 +86,6 @@ int Player::bet(int minBet) {
         return a;
     }
 
-    std::cout << "Incorrect input\n";
+    //std::cout << "Incorrect input\n";
     return -1;
 }

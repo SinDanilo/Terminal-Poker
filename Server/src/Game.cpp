@@ -164,7 +164,7 @@ void Game::refreshStateForPlayers(int activePlayer){
         std::cout << std::endl;
     }
     */
-   //Formatira string
+
     for(Player& p : this->players){
         std::string s = "";
         s += std::to_string(this->playerCount);
