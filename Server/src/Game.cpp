@@ -65,7 +65,7 @@ void Game::startBetting(){
             Player& p = players[pos];
             if(p.chips < 0) p.folded = true;
             if(p.folded || p.allIn){
-                std::cout << " Curr pos" << pos + 1<< " Skipped" << std::endl;
+                //std::cout << " Curr pos" << pos + 1<< " Skipped" << std::endl;
                 continue;
             }
             if((p.currentBet == curr_bet) && !firstRound){
@@ -75,7 +75,7 @@ void Game::startBetting(){
             if(this->activePlayers == 1){
                 if(p.currentBet != curr_bet){
                     int pom = curr_bet;
-                    std::cout << " Player" << pos + 1<< " Turn" << std::endl;
+                    //std::cout << " Player" << pos + 1<< " Turn" << std::endl;
                     int bet = p.bet(curr_bet - p.currentBet);
                     while(bet == -1) bet = p.bet(curr_bet - p.currentBet);
                     this->pot += bet - pom;
@@ -85,7 +85,7 @@ void Game::startBetting(){
                 return;
             }
             int pom = curr_bet;
-            std::cout << " Player" << pos + 1<< " Turn" << std::endl;
+            //std::cout << " Player" << pos + 1<< " Turn" << std::endl;
             int bet = p.bet(curr_bet - p.currentBet);
             while(bet == -1) bet = p.bet(curr_bet - p.currentBet);
             //this->pot += bet - pom;
@@ -123,8 +123,9 @@ void Game::startBetting(){
 
 
 void Game::evaluateWinner(){
-    std::cout << "KRAJ" << std::endl;
+    //std::cout << "KRAJ" << std::endl;
     this->pot = 0;
+    this->deck.dealCards(5-this->table.size(), this->table);
     for(Player& p : this->players){
         this->pot += p.totalContribution;
         if(!p.folded) p.hidden = false;
@@ -144,6 +145,7 @@ std::vector<Card>& Game::getTable(){
 
 // player count -- activePlayer -- pot -- table -- p.name - p.chips - p.bet - p.hand - p.folded il allin 
 void Game::refreshStateForPlayers(int activePlayer){
+    /*
     std::cout << std::endl;
     std::cout << std::endl;
     //std::cout << " Player" << activePlayer << " Turn" << std::endl;
@@ -161,7 +163,8 @@ void Game::refreshStateForPlayers(int activePlayer){
         if(p.allIn) std::cout << " All In";
         std::cout << std::endl;
     }
-
+    */
+   //Formatira string
     for(Player& p : this->players){
         std::string s = "";
         s += std::to_string(this->playerCount);
@@ -171,8 +174,8 @@ void Game::refreshStateForPlayers(int activePlayer){
         std::string pom = std::to_string(this->pot);
         s += pom;
         for(int i = 0; i < 10 - pom.size(); i++) s += "`";
-
-
+    
+        //FORMATIRA STRING
         //table
         for(int i = 0; i < 5; i++){
             if(i < this->table.size()){
@@ -212,7 +215,7 @@ void Game::refreshStateForPlayers(int activePlayer){
             }else{
                 s += ".";
             }
-            //std::cout << s << std::endl;
+            std::cout << s << std::endl;
         }
     }
     

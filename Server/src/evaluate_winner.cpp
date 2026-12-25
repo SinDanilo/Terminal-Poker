@@ -353,7 +353,7 @@ void HandEvaluator::splitPot(std::vector<Player>& players, int playerPos, int po
             winnings += loses;
             players[i].totalContribution -= loses;
         }
-        std::cout << "Igrac " << playerPos << " dobija " << winnings << std::endl;
+        //std::cout << "Igrac " << playerPos << " dobija " << winnings << std::endl;
         players[playerPos].chips += winnings;
         return;
     }
@@ -374,7 +374,7 @@ void HandEvaluator::splitPot(std::vector<Player>& players, int playerPos, int po
             return;
         }
     }
-    std::cout << pot << " pot " << winners.size() << std::endl;
+    //std::cout << pot << " pot " << winners.size() << std::endl;
     for(int i = 0; i < winners.size(); i++){
         players[winners[i]].chips += pot/winners.size();
     }
@@ -384,7 +384,7 @@ void HandEvaluator::splitPot(std::vector<Player>& players, int playerPos, int po
 
 
 void HandEvaluator::evaluateWinner(std::vector<Player>& players, std::vector<Card>& table, int pot){
-    std::cout << "Pokusajmo naci winnera" << std::endl;
+    //std::cout << "Pokusajmo naci winnera" << std::endl;
 //extendaj table na 5 karata
 //napravi unos za evaaluateHand tj  table + p.hand
 //imamo vektor najboljih ruka svih igraca
@@ -400,6 +400,7 @@ void HandEvaluator::evaluateWinner(std::vector<Player>& players, std::vector<Car
         playerHands.push_back(hand);
     }
 
+    /*
     for(int i = 0; i < players.size(); i++){
         std::cout << "Player " << i+1 << " "; 
         for(int j = 0; j < playerHands[i].size(); j++){
@@ -407,7 +408,7 @@ void HandEvaluator::evaluateWinner(std::vector<Player>& players, std::vector<Car
         }
         std::cout << std::endl;
     }
-
+    */
     for(int i = 0; i < playerHands.size(); i++){
         if(playerHands[i][5] == -1) continue;
         int k = isWinner(playerHands, playerHands[i], i, winners);
