@@ -220,7 +220,7 @@ void Game::refreshStateForPlayers(){
                 package += ".";
             }
 
-            if(i != this->players.size() - 1) package += '|';
+            if(i != this->players.size() - 1) package += ':';
         }
         q.sendDisplayData(package);
     }

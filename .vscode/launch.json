@@ -6,8 +6,7 @@
             "request": "launch",
             "program": "${workspaceFolder}/build/client",
             "args": [
-                "localhost",
-                "4476"
+                "localhost"
             ],
             "stopAtEntry": false,
             "cwd": "${fileDirname}",

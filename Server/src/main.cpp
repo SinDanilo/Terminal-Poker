@@ -4,7 +4,7 @@
 #include <io.h>
 #include <fcntl.h>
 
-#define STATIC_PLAYER_COUNT 4
+#define STATIC_PLAYER_COUNT 2
     
 int main(int argc, char *argv[]){
 //        "2", "3", "4", "5", "6", "7",

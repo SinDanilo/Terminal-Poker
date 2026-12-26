@@ -3,8 +3,6 @@
 
 #include <string>
 
-#define WINDOWS
-
 #define DEFAULT_PORT "4476"
 
 #ifdef WINDOWS
