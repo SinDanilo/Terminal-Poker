@@ -6,7 +6,7 @@
 #define MAX_CARDS 5
 
 struct Card{
-    int suiteId, rankId;
+    char suiteId, rank;
 };
 
 struct Player{
@@ -22,7 +22,7 @@ struct Player{
 struct RecievedState{
     int playerCount, activePlayers, pot;
     Card tableCards[5];
-    Player *player;
+    std::vector<Player> players;
 
     RecievedState(const std::string &s);
 };

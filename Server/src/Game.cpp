@@ -180,7 +180,7 @@ void Game::refreshStateForPlayers(){
         //table
         for(int i = 0; i < 5; i++){
             if(i < this->table.size()){
-                package += table[i].rank;
+                package += (table[i].rank != "10" ? table[i].rank : "1");
                 package += conv::suiteToInt(table[i].suit);
             }else{
                 package += "??";
