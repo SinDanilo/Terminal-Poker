@@ -1,6 +1,22 @@
 #include "player.h"
 
-Player::Player(std::string name, int chips){
+void Player::sendDisplayData(const std::string &s){
+    std::string final = "S!" + s;
+    (*this->c) << final;
+}
+
+std::string Player::requestInput(){
+    std::string req = "R!bet";
+    (*this->c) << req;
+
+    std::string resp;
+    (*this->c) >> resp;
+
+    return resp;
+}
+
+Player::Player(std::string name, int chips, Connection *c)
+: c(c){
     this->name = name;
     this->chips = chips;
 }
@@ -20,8 +36,10 @@ int Player::bet(int minBet) {
 
   > )";
 
-    std::cin >> s;
 */
+    //std::cout << (this->name + "\'s turn: ");
+    s = this->requestInput();
+
     // FOLD
     if (s == "f" || s == "F") {
         folded = true;

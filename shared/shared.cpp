@@ -144,6 +144,7 @@ static SOCKET createListeningSocket(const char *Port){
 }
 
 static SOCKET establishConnection(const char *ip, const char *port){
+    netwInit();
     addrinfo hint = {0}, *res;
     int rv;
     SOCKET sockfd = -1;

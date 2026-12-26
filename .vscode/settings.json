@@ -23,7 +23,7 @@
                 "name": "$(triangle-right) Run Client",
                 "color": "purple",
                 "singleInstance": true,
-                "command": "./build/client.exe",
+                "command": "./build/client.exe localhost 4476",
             }
         ]
     }

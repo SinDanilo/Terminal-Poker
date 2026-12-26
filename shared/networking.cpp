@@ -9,14 +9,13 @@ Transmiter::Transmiter(const char *port) : port(port){
 }
 
 Transmiter::~Transmiter(){
-    shutdown(this->listen_sockfd, 0);
+    this->kill();
 }
 
 void Transmiter::kill(){
     shutdown(this->listen_sockfd, 0);
     this->port = NULL;
     this->listen_sockfd = -1;
-    netwCleanup();
 }
 
 bool Connection::sendData(const std::string &str) const noexcept{
@@ -35,6 +34,8 @@ bool Connection::recieveData(std::string &str) const noexcept{
 }
 
 Connection::Connection(SOCKET fd) : fd(fd){}
+
+//Connection::Connection() : fd(-1){}
 
 Connection::Connection(const char *ip, const char *port)
 : fd(establishConnection(ip, port)){}

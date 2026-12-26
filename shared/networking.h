@@ -28,6 +28,7 @@ private:
     const SOCKET fd;
     Connection(SOCKET fd);
 public:
+    //Connection(); // It has to...
     Connection(const char *ip, const char *port);
     
     bool sendData(const std::string &str) const noexcept;

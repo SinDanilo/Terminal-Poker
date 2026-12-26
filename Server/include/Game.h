@@ -29,7 +29,7 @@ private:
     GameState gameState;
     //Table table;
 public:
-    Game(int playerCount);
+    Game(std::vector<Connection> &cons);
 
     void startHand();
 
@@ -37,7 +37,7 @@ public:
 
     void evaluateWinner();
 
-    void refreshStateForPlayers(int activePlayer);
+    void refreshStateForPlayers();
 
     std::vector<Player>& getPlayers();
     std::vector<Card>& getTable();

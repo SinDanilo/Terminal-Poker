@@ -1,16 +1,17 @@
 #include "game.h"
 #include "evaluate_winner.h"
+#include "comms.h"
 
-Game::Game(int playerCount){
-    this->playerCount = playerCount;
-    this->activePlayers = playerCount;
+Game::Game(std::vector<Connection> &cons){
+    this->playerCount = cons.size();
+    this->activePlayers = this->playerCount;
     this->smallBlindPos = -1;
     this->smallBlind = 50;
     this->bigBlind = 100;
     this->deck = Deck();
-    for(int i = 0; i < playerCount; i++){
+    for(int i = 0; i < this->playerCount; i++){
         std::string s = "Player" + std::to_string(i+1);
-        this->players.emplace_back(s, 5000);
+        this->players.emplace_back(s, 5000, &cons[i]);
     }
 }
 
@@ -51,7 +52,7 @@ void Game::startBetting(){
         this->players[pos].totalContribution = this->bigBlind;
         this->players[pos].chips -= bigBlind;
     }
-    refreshStateForPlayers(-1);
+    refreshStateForPlayers();
     bool raised = true;
     bool firstRound = true;
     
@@ -80,7 +81,7 @@ void Game::startBetting(){
                     while(bet == -1) bet = p.bet(curr_bet - p.currentBet);
                     this->pot += bet - pom;
                 }
-                refreshStateForPlayers(-1);
+                refreshStateForPlayers();
                 evaluateWinner();
                 return;
             }
@@ -88,8 +89,8 @@ void Game::startBetting(){
             //std::cout << " Player" << pos + 1<< " Turn" << std::endl;
             int bet = p.bet(curr_bet - p.currentBet);
             while(bet == -1) bet = p.bet(curr_bet - p.currentBet);
+            refreshStateForPlayers();
             //this->pot += bet - pom;
-            refreshStateForPlayers(pos);
             if(p.folded || p.allIn){
                 this->activePlayers--;
                 //continue; //foldovao je player
@@ -132,7 +133,7 @@ void Game::evaluateWinner(){
     }
 
     HandEvaluator::evaluateWinner(this->players, this->table, this->pot);
-    refreshStateForPlayers(-1);
+    refreshStateForPlayers();
 }
 
 std::vector<Player>& Game::getPlayers(){
@@ -143,80 +144,84 @@ std::vector<Card>& Game::getTable(){
     return this->table;
 }
 
-// player count -- activePlayer -- pot -- table -- p.name - p.chips - p.bet - p.hand - p.folded il allin 
-void Game::refreshStateForPlayers(int activePlayer){
-    /*
-    std::cout << std::endl;
-    std::cout << std::endl;
-    //std::cout << " Player" << activePlayer << " Turn" << std::endl;
-    //temp draw fja
-    for(Card& c : this->table){
-        std::cout << c.rank << " " << c.suit << " ";
-    }
-    std::cout << std::endl;
+/*
+std::cout << std::endl;
+std::cout << std::endl;
+//std::cout << " Player" << activePlayer << " Turn" << std::endl;
+//temp draw fja
+for(Card& c : this->table){
+    std::cout << c.rank << " " << c.suit << " ";
+}
+std::cout << std::endl;
 
-    for(Player& p : this->players){
-        //std::cout << p.hand.size();
-        std::cout << p.name << " " << p.hand[0].rank <<  p.hand[0].suit << " " << p.hand[1].rank << p.hand[1].suit << std::endl;
-        std::cout << p.chips << " " << p.currentBet;
-        if(p.folded) std::cout << " Folded";
-        if(p.allIn) std::cout << " All In";
-        std::cout << std::endl;
-    }
-    */
+for(Player& p : this->players){
+    //std::cout << p.hand.size();
+    std::cout << p.name << " " << p.hand[0].rank <<  p.hand[0].suit << " " << p.hand[1].rank << p.hand[1].suit << std::endl;
+    std::cout << p.chips << " " << p.currentBet;
+    if(p.folded) std::cout << " Folded";
+    if(p.allIn) std::cout << " All In";
+    std::cout << std::endl;
+}
+*/
+// player count:activePlayer:pot:table:p.name - p.chips - p.bet - p.hand - p.folded il allin 
 
-    for(Player& p : this->players){
-        std::string s = "";
-        s += std::to_string(this->playerCount);
-        s += std::to_string(activePlayer);
 
-        //pot
-        std::string pom = std::to_string(this->pot);
-        s += pom;
-        for(int i = 0; i < 10 - pom.size(); i++) s += "`";
+
+void Game::refreshStateForPlayers(){
+    // playerCount:activePlayer:pot:table
+    const char *format = "%02d:%02d:%010d:";
+    char buffer[256];
+    snprintf(buffer, sizeof(buffer), format, this->playerCount, this->activePlayers, this->pot);
     
-        //FORMATIRA STRING
+    
+    for(Player &q : this->players){
+        std::string package(buffer);
+
         //table
         for(int i = 0; i < 5; i++){
             if(i < this->table.size()){
-                s += table[i].rank;
-                s += table[i].suit;
+                package += table[i].rank;
+                package += conv::suiteToInt(table[i].suit);
             }else{
-                s += "??";
+                package += "??";
             }
         }
         
+        package += '|';
         //players
-        for(Player& p : this->players){
-            s += p.name;
-            for(int i = 0; i < 32 - p.name.size(); i++) s += "`";
+        for(int i = 0; i < this->players.size(); i++){
+            Player& p = this->players.at(i);
+
+            package += p.name;
+            for(int i = 0; i < 32 - p.name.size(); i++) package += " ";
 
             std::string pom = std::to_string(p.chips);
-            s += pom;
-            for(int i = 0; i < 10 - pom.size(); i++) s += "`";
+            package += pom;
+            for(int i = 0; i < 10 - pom.size(); i++) package += " ";
 
             pom = std::to_string(p.currentBet);
-            s += pom;
-            for(int i = 0; i < 10 - pom.size(); i++) s += "`";
+            package += pom;
+            for(int i = 0; i < 10 - pom.size(); i++) package += " ";
 
-            if((activePlayer != -1) && (&p == &(this->players[activePlayer]) || !p.hidden)){
-                s += p.hand[0].rank;
-                s += p.hand[0].suit;
-                s += p.hand[1].rank;
-                s += p.hand[1].suit;
+            if((&p == &q) || !p.hidden){
+                package += (p.hand[0].rank != "10" ? p.hand[0].rank : "1");
+                package += conv::suiteToInt(p.hand[0].suit);
+                package += (p.hand[1].rank != "10" ? p.hand[1].rank : "1");
+                package += conv::suiteToInt(p.hand[1].suit);
             }else{
-                s += "????";
+                package += "????";
             }
 
             if(p.folded){
-                s += "F";
+                package += "F";
             }else if(p.allIn){
-                s += "A";
+                package += "A";
             }else{
-                s += ".";
+                package += ".";
             }
-            std::cout << s << std::endl;
+
+            if(i != this->players.size() - 1) package += '|';
         }
+        q.sendDisplayData(package);
     }
-    
 }
