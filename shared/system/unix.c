@@ -91,6 +91,10 @@ static inline char readByte(){
     return result;
 }
 
+char io_ReadByte(){
+    return readByte();
+}
+
 static inline int writen(int fd, const void *buffer, int len){
     int pos = 0;
     while(len){

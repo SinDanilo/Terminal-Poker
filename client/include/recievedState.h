@@ -2,6 +2,7 @@
 #define RECIEVED_STATE_H
 
 #include <string>
+#include <vector>
 
 #define MAX_CARDS 5
 
@@ -10,11 +11,12 @@ struct Card{
 };
 
 struct Player{
-    const std::string name;
+    std::string name;
     int chips, currentBet;
 
     int cardCount;
     Card card[MAX_CARDS];
+    char state;
 
     Player(const std::string &s);
 };

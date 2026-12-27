@@ -71,8 +71,7 @@ int Player::bet(int minBet) {
     else if (s == "r" || s == "R") {
         //std::cout << "  Raise to: $";
 
-        int a;
-        //std::cin >> a;
+        int a = std::stoi(this->requestInput());
 
         if (a <= minBet) {
             //std::cout << "Incorrect input\n";

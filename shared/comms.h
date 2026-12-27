@@ -3,6 +3,8 @@
 
 #include <string>
 
+static const char *suites[] = {"♠", "♥", "♦", "♣", "?"};
+
 namespace conv{
     static inline char suiteToInt(std::string suite){
         if(suite == "♠") return '1';
@@ -13,11 +15,11 @@ namespace conv{
     }
     
     static inline const char *intToSuite(char c){
-        if(c == '1') return "♠";
-        if(c == '2') return "♥";
-        if(c == '3') return "♦";
-        if(c == '4') return "♣";
-        return (char*)0;
+        if(c == '1') return suites[0];
+        if(c == '2') return suites[1];
+        if(c == '3') return suites[2];
+        if(c == '4') return suites[3];
+        return suites[4];
     }
 };
 

@@ -69,8 +69,8 @@ $ClientSources += $SystemObj
 # Write-Output "Client sources: " $ClientSources
 
 ### Compiling server
-# g++ $ServerSources $Flags $ServerIncludes $Libs -o $(Join-Path $BuildDir $ServerName)
+g++ $ServerSources $Flags $ServerIncludes $Libs -o $(Join-Path $BuildDir $ServerName)
 
 ### Compiling client
-echo "$ClientSources" "$Flags" "$ClientIncludes" "$Libs" "-o" (Join-Path $BuildDir $ClientName)
+#echo "$ClientSources" "$Flags" "$ClientIncludes" "$Libs" "-o" (Join-Path $BuildDir $ClientName)
 g++ $ClientSources $Flags $ClientIncludes $Libs -o (Join-Path $BuildDir $ClientName)

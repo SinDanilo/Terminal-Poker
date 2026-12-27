@@ -181,6 +181,10 @@ static inline char readByte(){
     return result;
 }
 
+char io_ReadByte(){
+    return readByte();
+}
+
 // unsigned io_WriteOutput(const char *src, unsigned size){
 //     DWORD Feedback;
 

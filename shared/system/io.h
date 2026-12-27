@@ -49,6 +49,8 @@ typedef int fHandle;
 
 //read_result io_ReadConsoleInput();
 
+char io_ReadByte();
+
 void term_PrepareConsole();
 console_info term_GetConsoleSystemInfo();
 
